@@ -1,0 +1,69 @@
+# Project Configuration
+project_name = "my-webapp"
+app_name     = "node-api"
+environment  = "dev"
+aws_region   = "us-east-1"
+
+# Application Configuration
+app_port = 3000
+
+# ECS Configuration
+ecs_task_cpu                      = 256      # 0.25 vCPU
+ecs_task_memory                   = 512      # 512 MB
+ecs_service_desired_count         = 2        # Number of tasks
+health_check_grace_period_seconds = 300      # 5 minutes
+
+# Auto Scaling Configuration
+enable_autoscaling           = true
+autoscaling_min_capacity     = 1
+autoscaling_max_capacity     = 10
+autoscaling_cpu_target       = 70    # Target CPU utilization %
+autoscaling_memory_target    = 80    # Target memory utilization %
+
+# Cost Optimization
+enable_fargate_spot     = false      # Enable for cost savings
+single_nat_gateway      = true       # Use single NAT Gateway to save costs
+enable_vpc_endpoints    = false      # Enable for private deployments
+
+# Database Configuration (RDS PostgreSQL)
+db_instance_class        = "db.t3.small"    # Change to db.t3.micro for lower cost
+db_allocated_storage     = 20               # GB
+db_max_allocated_storage = 100              # GB (auto-scaling limit)
+db_engine_version        = "15.4"
+db_name                  = "appdb"
+db_username              = "postgres"
+
+# Database Backup & Maintenance
+backup_retention_period = 7                    # Days
+backup_window          = "03:00-04:00"         # UTC
+maintenance_window     = "sun:04:00-sun:05:00" # UTC
+deletion_protection    = true                  # Prevent accidental deletion
+skip_final_snapshot    = false                 # Create final snapshot on destroy
+
+# Monitoring & Logging
+performance_insights_enabled = true
+monitoring_interval          = 60              # Enhanced monitoring interval
+log_retention_in_days        = 7               # CloudWatch logs retention
+
+# Load Balancer Configuration
+# certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012"
+enable_alb_deletion_protection = false
+enable_alb_access_logs         = true
+enable_sticky_sessions         = false
+
+# Health Check Configuration
+health_check_path                = "/health"
+health_check_healthy_threshold   = 2
+health_check_unhealthy_threshold = 2
+health_check_timeout             = 5
+health_check_interval            = 30
+health_check_matcher             = "200"
+
+# WAF Configuration
+waf_rate_limit = 10000    # Requests per 5-minute period
+
+# Network Configuration (Optional - defaults are usually fine)
+# vpc_cidr                = "10.0.0.0/16"
+# public_subnet_cidrs     = ["10.0.1.0/24", "10.0.2.0/24"]
+# private_subnet_cidrs    = ["10.0.10.0/24", "10.0.20.0/24"]
+# database_subnet_cidrs   = ["10.0.100.0/24", "10.0.200.0/24"]

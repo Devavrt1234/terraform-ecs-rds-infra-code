@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ECS with RDS, WAF, and ALB Architecture</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f0f2f5; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .architecture { position: relative; width: 100%; height: 800px; background: white; border: 2px solid #232f3e; border-radius: 10px; }
+        
+        /* User and External Components - Centered Vertical Line */
+        .user { position: absolute; top: 30px; left: 660px; width: 60px; height: 60px; background: #4CAF50; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; }
+        .waf { position: absolute; top: 110px; left: 660px; width: 80px; height: 60px; background: #FF9800; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 10px; }
+        .igw { position: absolute; top: 190px; left: 660px; width: 80px; height: 60px; background: #2196F3; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 10px; }
+        
+        /* VPC Container */
+        .vpc { position: absolute; top: 270px; left: 100px; width: 1200px; height: 600px; border: 3px solid #232f3e; border-radius: 10px; background: #f8f9fa; }
+        .vpc-label { position: absolute; top: -15px; left: 20px; background: #232f3e; color: white; padding: 5px 15px; border-radius: 5px; font-weight: bold; }
+        
+        /* Availability Zones */
+        .az { position: absolute; border: 2px dashed #6c757d; border-radius: 8px; background: rgba(108, 117, 125, 0.1); }
+        .az1 { top: 50px; left: 50px; width: 500px; height: 500px; }
+        .az2 { top: 50px; left: 600px; width: 500px; height: 500px; }
+        .az-label { position: absolute; top: -15px; left: 10px; background: #6c757d; color: white; padding: 3px 10px; border-radius: 3px; font-size: 12px; }
+        
+        /* Subnets */
+        .subnet { position: absolute; border: 2px solid; border-radius: 5px; padding: 10px; }
+        .public-subnet { border-color: #28a745; background: rgba(40, 167, 69, 0.1); }
+        .private-subnet { border-color: #dc3545; background: rgba(220, 53, 69, 0.1); }
+        .db-subnet { border-color: #6f42c1; background: rgba(111, 66, 193, 0.1); }
+        
+        /* AZ1 Subnets */
+        .az1 .public-subnet { top: 30px; left: 20px; width: 450px; height: 80px; }
+        .az1 .private-subnet { top: 150px; left: 20px; width: 450px; height: 120px; }
+        .az1 .db-subnet { top: 310px; left: 20px; width: 450px; height: 80px; }
+        
+        /* AZ2 Subnets */
+        .az2 .public-subnet { top: 30px; left: 20px; width: 450px; height: 80px; }
+        .az2 .private-subnet { top: 150px; left: 20px; width: 450px; height: 120px; }
+        .az2 .db-subnet { top: 310px; left: 20px; width: 450px; height: 80px; }
+        
+        .subnet-label { font-size: 12px; font-weight: bold; margin-bottom: 5px; }
+        
+        /* Components */
+        .component { position: absolute; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; text-align: center; }
+        
+        /* NAT Gateways */
+        .nat { width: 60px; height: 40px; background: #17a2b8; }
+        .az1 .nat { top: 60px; left: 200px; }
+        .az2 .nat { top: 60px; left: 200px; }
+        
+        /* ECS Tasks - In Private Subnets */
+        .ecs-task { width: 80px; height: 50px; background: #fd7e14; font-size: 10px; }
+        .az1 .ecs-task { top: 190px; left: 180px; }
+        .az2 .ecs-task { top: 190px; left: 180px; }
+        
+        /* RDS - In DB Subnets */
+        .rds { width: 100px; height: 50px; background: #6610f2; font-size: 10px; }
+        .az1 .rds { top: 340px; left: 170px; }
+        .az2 .rds { top: 340px; left: 170px; }
+        
+        /* ALB - Centered in VPC vertical line */
+        .alb { position: absolute; top: 350px; left: 660px; width: 80px; height: 60px; background: #20c997; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        
+        /* CloudWatch - Top right corner of VPC */
+        .cloudwatch { position: absolute; top: 20px; right: 20px; width: 80px; height: 60px; background: #6f42c1; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        
+        /* ECR - Bottom right corner of VPC */
+        .ecr { position: absolute; bottom: 20px; right: 20px; width: 80px; height: 60px; background: #fd7e14; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        
+        /* Traffic Flow Arrows */
+        .arrow { position: absolute; }
+        .arrow::after { content: '→'; font-size: 20px; color: #dc3545; }
+        .arrow-down::after { content: '↓'; }
+        .arrow-right::after { content: '→'; }
+        .arrow-angled::after { content: '↘'; }
+        .arrow-left::after { content: '↙'; }
+        
+        /* Vertical flow: User → WAF → IGW → ALB */
+        .flow1 { top: 95px; left: 690px; }
+        .flow2 { top: 175px; left: 690px; }
+        .flow3 { top: 255px; left: 690px; }
+        .flow4 { top: 315px; left: 690px; }
+        
+        /* ALB to ECS Tasks */
+        .flow5 { top: 380px; left: 620px; }
+        .flow6 { top: 380px; left: 760px; }
+        
+        /* ECS to RDS */
+        .flow7 { top: 550px; left: 420px; }
+        .flow8 { top: 550px; left: 920px; }
+        
+        /* ECR to ECS Tasks */
+        .flow9 { top: 450px; left: 1050px; }
+        .flow10 { top: 450px; left: 950px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ECS with RDS, WAF, and ALB Architecture</h1>
+            <p>Multi-AZ Deployment with Traffic Flow</p>
+        </div>
+        
+        <div class="architecture">
+            <!-- External Components -->
+            <div class="user">👤</div>
+            <div class="waf">🛡️ WAF</div>
+            <div class="igw">🌐 IGW</div>
+            
+            <!-- Traffic Flow Arrows -->
+            <div class="arrow flow1 arrow-down"></div>
+            <div class="arrow flow2 arrow-down"></div>
+            <div class="arrow flow3 arrow-down"></div>
+            <div class="arrow flow4 arrow-down"></div>
+            <div class="arrow flow5 arrow-left"></div>
+            <div class="arrow flow6 arrow-angled"></div>
+            <div class="arrow flow7 arrow-down"></div>
+            <div class="arrow flow8 arrow-down"></div>
+            <div class="arrow flow9 arrow-left"></div>
+            <div class="arrow flow10 arrow-left"></div>
+            
+            <!-- VPC Container -->
+            <div class="vpc">
+                <div class="vpc-label">VPC (10.0.0.0/16)</div>
+                
+                <!-- CloudWatch -->
+                <div class="cloudwatch">📊 CW</div>
+                
+                <!-- ECR -->
+                <div class="ecr">📦 ECR</div>
+                
+                <!-- ALB -->
+                <div class="alb">⚖️ ALB</div>
+                
+                <!-- Availability Zone 1 -->
+                <div class="az az1">
+                    <div class="az-label">Availability Zone 1a</div>
+                    
+                    <!-- Public Subnet -->
+                    <div class="subnet public-subnet">
+                        <div class="subnet-label">Public Subnet (10.0.1.0/24)</div>
+                        <div class="component nat">🚪 NAT</div>
+                    </div>
+                    
+                    <!-- Private Subnet -->
+                    <div class="subnet private-subnet">
+                        <div class="subnet-label">Private Subnet (10.0.3.0/24)</div>
+                        <div class="component ecs-task">📋 ECS Task</div>
+                    </div>
+                    
+                    <!-- Database Subnet -->
+                    <div class="subnet db-subnet">
+                        <div class="subnet-label">DB Subnet (10.0.5.0/24)</div>
+                        <div class="component rds">🗄️ RDS Primary</div>
+                    </div>
+                </div>
+                
+                <!-- Availability Zone 2 -->
+                <div class="az az2">
+                    <div class="az-label">Availability Zone 1b</div>
+                    
+                    <!-- Public Subnet -->
+                    <div class="subnet public-subnet">
+                        <div class="subnet-label">Public Subnet (10.0.2.0/24)</div>
+                        <div class="component nat">🚪 NAT</div>
+                    </div>
+                    
+                    <!-- Private Subnet -->
+                    <div class="subnet private-subnet">
+                        <div class="subnet-label">Private Subnet (10.0.4.0/24)</div>
+                        <div class="component ecs-task">📋 ECS Task</div>
+                    </div>
+                    
+                    <!-- Database Subnet -->
+                    <div class="subnet db-subnet">
+                        <div class="subnet-label">DB Subnet (10.0.6.0/24)</div>
+                        <div class="component rds">🗄️ RDS Replica</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

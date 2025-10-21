@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ECS with RDS, WAF, and ALB Architecture</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .diagram { border: 1px solid #ccc; padding: 20px; margin: 20px 0; }
+        .resource-group { margin: 10px 0; padding: 10px; border-left: 3px solid #007acc; }
+        .resource { background: #f5f5f5; padding: 5px; margin: 5px 0; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>ECS with RDS, WAF, and ALB Architecture</h1>
+    <div class="diagram">
+        
+            <div class="resource-group">
+                <h3>VPC</h3>
+                <div class="resource">main</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>SUBNETS</h3>
+                <div class="resource">public</div><div class="resource">private</div><div class="resource">database</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>SECURITY GROUPS</h3>
+                <div class="resource">alb</div><div class="resource">ecs</div><div class="resource">rds</div><div class="resource">vpc_endpoint</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>LOAD BALANCERS</h3>
+                <div class="resource">main</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>ECS</h3>
+                <div class="resource">main</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>RDS</h3>
+                <div class="resource">main</div><div class="resource">read_replica</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>WAF</h3>
+                <div class="resource">main</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>CLOUDWATCH</h3>
+                <div class="resource">alb_access_logs</div><div class="resource">ecs_tasks</div><div class="resource">ecs_exec</div><div class="resource">database_logs</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>NAT GATEWAYS</h3>
+                <div class="resource">main</div>
+            </div>
+          
+            <div class="resource-group">
+                <h3>INTERNET GATEWAYS</h3>
+                <div class="resource">main</div>
+            </div>
+          
+    </div>
+</body>
+</html>

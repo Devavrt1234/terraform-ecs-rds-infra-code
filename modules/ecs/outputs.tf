@@ -1,0 +1,94 @@
+output "ecs_cluster_id" {
+  description = "ID of the ECS cluster"
+  value       = aws_ecs_cluster.main.id
+}
+
+output "ecs_cluster_arn" {
+  description = "ARN of the ECS cluster"
+  value       = aws_ecs_cluster.main.arn
+}
+
+output "ecs_cluster_name" {
+  description = "Name of the ECS cluster"
+  value       = aws_ecs_cluster.main.name
+}
+
+output "ecs_service_id" {
+  description = "ID of the ECS service"
+  value       = aws_ecs_service.app.id
+}
+
+output "ecs_service_name" {
+  description = "Name of the ECS service"
+  value       = aws_ecs_service.app.name
+}
+
+output "ecs_service_arn" {
+  description = "ARN of the ECS service"
+  value       = aws_ecs_service.app.id
+}
+
+output "ecs_task_definition_arn" {
+  description = "ARN of the ECS task definition"
+  value       = aws_ecs_task_definition.app.arn
+}
+
+output "ecs_task_definition_family" {
+  description = "Family of the ECS task definition"
+  value       = aws_ecs_task_definition.app.family
+}
+
+output "ecs_task_definition_revision" {
+  description = "Revision of the ECS task definition"
+  value       = aws_ecs_task_definition.app.revision
+}
+
+output "ecs_task_execution_role_arn" {
+  description = "ARN of the ECS task execution role"
+  value       = aws_iam_role.ecs_task_execution.arn
+}
+
+output "ecs_task_role_arn" {
+  description = "ARN of the ECS task role"
+  value       = aws_iam_role.ecs_task.arn
+}
+
+output "ecr_repository_url" {
+  description = "URL of the ECR repository"
+  value       = aws_ecr_repository.app.repository_url
+}
+
+output "ecr_repository_arn" {
+  description = "ARN of the ECR repository"
+  value       = aws_ecr_repository.app.arn
+}
+
+output "ecr_repository_name" {
+  description = "Name of the ECR repository"
+  value       = aws_ecr_repository.app.name
+}
+
+output "cloudwatch_log_group_name" {
+  description = "Name of the CloudWatch log group"
+  value       = aws_cloudwatch_log_group.ecs_tasks.name
+}
+
+output "cloudwatch_log_group_arn" {
+  description = "ARN of the CloudWatch log group"
+  value       = aws_cloudwatch_log_group.ecs_tasks.arn
+}
+
+output "autoscaling_target_resource_id" {
+  description = "Resource ID of the autoscaling target"
+  value       = var.enable_autoscaling ? aws_appautoscaling_target.ecs_target[0].resource_id : null
+}
+
+output "kms_key_id" {
+  description = "ID of the ECS KMS key"
+  value       = aws_kms_key.ecs.key_id
+}
+
+output "kms_key_arn" {
+  description = "ARN of the ECS KMS key"
+  value       = aws_kms_key.ecs.arn
+}
