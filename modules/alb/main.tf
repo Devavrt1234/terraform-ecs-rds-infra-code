@@ -132,16 +132,7 @@ resource "aws_s3_bucket_public_access_block" "alb_logs" {
   restrict_public_buckets = true
 }
 
-# Notification for security monitoring (prod only)
-resource "aws_s3_bucket_notification" "alb_logs" {
-  count  = var.environment == "prod" ? 1 : 0
-  bucket = aws_s3_bucket.alb_logs.id
 
-  cloudwatch_configuration {
-    cloudwatch_configuration_id = "alb-logs-monitoring"
-    events                      = ["s3:ObjectCreated:*"]
-  }
-}
 
 # ALB Target Group
 resource "aws_lb_target_group" "app" {
